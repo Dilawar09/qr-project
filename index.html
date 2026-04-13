@@ -2,26 +2,35 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>Set Wood ID</title>
+  <title>QR Scanner</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
 </head>
+
 <body>
 
-<h2>Setting ID...</h2>
+<h2>Scan QR code</h2>
+<div id="reader" style="width:300px;"></div>
+<p id="result">Nog niets gescand</p>
 
 <script>
-  const params = new URLSearchParams(window.location.search);
-  const id = params.get("id");
+function onScanSuccess(decodedText) {
+    document.getElementById("result").innerText = "QR: " + decodedText;
 
-  if (id !== null) {
-    fetch("https://cofabxr-default-rtdb.europe-west1.firebasedatabase.app/wood.json", {
-      method: "PUT",
-      body: JSON.stringify({ id: parseInt(id) })
-    }).then(() => {
-      document.body.innerHTML = "<h2>ID set to " + id + " ✅</h2>";
-    });
-  } else {
-    document.body.innerHTML = "<h2>No ID provided ❌</h2>";
-  }
+    try {
+        const data = JSON.parse(decodedText);
+
+        fetch("https://cofabxr-default-rtdb.europe-west1.firebasedatabase.app/wood.json", {
+            method: "PUT",
+            body: JSON.stringify(data)
+        });
+
+    } catch (e) {
+        console.log("Geen JSON");
+    }
+}
+
+new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 })
+.render(onScanSuccess);
 </script>
 
 </body>
